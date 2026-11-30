@@ -54,7 +54,8 @@
             <div class="flex items-center gap-3 text-sm">
                 <a href="{{ route('customer.cart.index') }}">🛒 Keranjang</a>
                 <a href="{{ route('customer.wishlist.index') }}">♡ Favorit</a>
-                <a class="font-semibold green" href="{{ route('customer.profile.edit') }}">{{ auth()->user()->name }}</a>
+                <a class="font-semibold green"
+                    href="{{ route('customer.profile.edit') }}">{{ auth()->user()->name }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-red-600 font-semibold">Keluar</button>
@@ -87,19 +88,27 @@
                 <h3 class="font-bold text-xl">🌱 TunasKita</h3>
                 <p class="text-sm mt-2 text-green-100">Temukan bibit anggur berkualitas untuk kebun rumah Anda.</p>
             </div>
-            <div><b>Navigasi</b>
-                <p class="mt-2 text-sm"><a href="{{ route('customer.products.index') }}">Katalog Bibit</a> · <a
-                        href="{{ route('customer.orders.index') }}">Pesanan Saya</a></p>
+            <div>
+                <h3 class="mb-3 font-bold text-white">Navigasi</h3>
+                <ul class="space-y-2 text-sm text-green-100">
+                    <li><a href="{{ route('customer.home') }}" class="hover:text-white">Beranda</a></li>
+                    <li><a href="{{ route('customer.products.index') }}" class="hover:text-white">Katalog Bibit</a>
+                    </li>
+                    <li><a href="{{ route('customer.orders.index') }}" class="hover:text-white">Pesanan Saya</a></li>
+                    <li><a href="{{ url('/artikel') }}" class="hover:text-white">Artikel</a></li>
+                    <li><a href="{{ url('/tentang-kami') }}" class="hover:text-white">Tentang Kami</a></li>
+                </ul>
             </div>
             <div id="tentang"><b>Tentang Kami</b>
-                <p class="mt-2 text-sm text-green-100">Tumbuh bersama, mulai dari satu bibit.</p>
+                <p class="mt-2 text-sm text-green-100">Menyediakan bibit anggur impor unggulan siap tanam dan tabulampot
+                    berkualitas langsung dari kebun kami di Pekanbaru.</p>
             </div>
             <div>
                 <h3 class="font-bold text-white mb-2">Kontak Kami</h3>
                 <ul class="space-y-1 text-sm text-green-100">
                     <li>📍 Jl. Permadi IV No.2, Delima, Binawidya, Kota Pekanbaru, Riau 28292</li>
                     <li>📞 +62 852-7821-1898</li>
-                    <li>⏱️ Hours: Open · Closes 5.00 pm</li>
+                    <li>🕒 Buka Setiap Hari (Konfirmasi via WA sebelum berkunjung)</li>
                     <li>✉️ tunaskita@gmail.com</li>
                     <li>📷 @tunaskita.id</li>
                 </ul>

@@ -3,10 +3,13 @@
 @section('content')
     <section class="rounded-3xl bg-[#edf1e5] p-7 md:p-12 grid md:grid-cols-2 gap-8 items-center">
         <div><span class="text-xs font-bold tracking-widest green">SELAMAT DATANG DI TUNASKITA</span>
-            <h1 class="text-4xl md:text-5xl font-extrabold green leading-tight mt-4">Hal kecil hari ini,<br>Tumbuh jadi
+            <h1 class="text-4xl md:text-5xl font-extrabold green leading-tight mt-4">Hal kecil hari ini, Tumbuh jadi
                 bahagia.</h1>
-            <p class="mt-4 muted max-w-lg">Temukan berbagai bibit anggur unggulan untuk kebun rumah Anda. Mudah, aman, dan
-                berkualitas.</p>
+            <p class="mt-4 max-w-lg text-justify text-sm leading-relaxed text-[#5c6b5e] md:text-base">
+                TunasKita menghadirkan 40+ varietas bibit anggur impor unggulan siap tanam (grafting) maupun
+                tabulampot—mulai dari <em>Jupiter, Transfiguration, Ninel, Baikonur,</em> hingga varietas premium seperti
+                <em>Shine Muscat</em> dan <em>Cotton Candy</em>—langsung dari kebun kami di Pekanbaru.
+            </p>
             <div class="mt-7 flex gap-3"><a class="btn" href="{{ route('customer.products.index') }}">Belanja Sekarang
                     →</a><a class="border border-green-800 rounded-full px-5 py-2.5 green"
                     href="{{ route('customer.products.index') }}">Lihat Katalog</a></div>
