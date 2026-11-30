@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
@@ -7,7 +6,6 @@ use App\Models\Cart;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
 use App\Models\Shipment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +16,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(): View|RedirectResponse
+    public function index(): View | RedirectResponse
     {
         $cart = Cart::with('items.product')->firstOrCreate(['user_id' => auth()->id()]);
         $cart->load('items.product');
@@ -35,13 +33,14 @@ class CheckoutController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'recipient_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'max:25'],
-            'address' => ['required', 'string'],
-            'delivery_zone_id' => ['required', Rule::exists('delivery_zones', 'id')->where('is_active', true)],
-            'courier' => ['nullable', 'string', 'max:80'],
-            'payment_method' => ['required', Rule::in(['transfer_manual', 'cod'])],
-            'notes' => ['nullable', 'string'],
+            'recipient_name'   => ['required', 'string', 'max:150'],
+            'phone'            => ['required', 'string', 'max:25'],
+            'shipping_method'  => ['required', Rule::in(['delivery', 'pickup'])],
+            'address'          => ['required_if:shipping_method,delivery', 'nullable', 'string'],
+            'delivery_zone_id' => ['required_if:shipping_method,delivery', 'nullable', Rule::exists('delivery_zones', 'id')->where('is_active', true)],
+            'courier'          => ['nullable', 'string', 'max:80'],
+            'payment_method'   => ['required', Rule::in(['transfer_manual', 'cod'])],
+            'notes'            => ['nullable', 'string'],
         ]);
 
         try {
@@ -49,10 +48,16 @@ class CheckoutController extends Controller
                 $cart = Cart::with('items.product')->where('user_id', auth()->id())->firstOrFail();
                 abort_if($cart->items->isEmpty(), 422, 'Keranjang kosong.');
 
-                $deliveryZone = DeliveryZone::whereKey($data['delivery_zone_id'])
-                    ->where('is_active', true)
-                    ->lockForUpdate()
-                    ->firstOrFail();
+                $isPickup     = $data['shipping_method'] === 'pickup';
+                $deliveryZone = null;
+
+                if (! $isPickup) {
+                    $deliveryZone = DeliveryZone::whereKey($data['delivery_zone_id'])
+                        ->where('is_active', true)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+                }
+
                 $products = [];
                 $subtotal = 0;
 
@@ -60,52 +65,50 @@ class CheckoutController extends Controller
                     $product = $item->product()->lockForUpdate()->first();
 
                     if (! $product || ! $product->isAvailableForPurchase() || $product->stock < $item->quantity) {
-                        throw new \RuntimeException('Stok atau ketersediaan '.($item->product?->name ?? 'produk').' berubah. Periksa kembali keranjang.');
+                        throw new \RuntimeException('Stok atau ketersediaan ' . ($item->product?->name ?? 'produk') . ' tidak mencukupi.');
                     }
 
-                    $products[$item->id] = $product;
-                    $subtotal += (float) $product->price * $item->quantity;
+                    $products[$item->id]  = $product;
+                    $subtotal            += (float) $product->price * $item->quantity;
                 }
 
-                $shippingCost = (float) $deliveryZone->shipping_cost;
-                $total = $subtotal + $shippingCost;
+                $shippingCost = $isPickup ? 0 : (float) $deliveryZone->shipping_cost;
+                $total        = $subtotal + $shippingCost;
+
                 $order = Order::create([
-                    'user_id' => auth()->id(),
-                    'order_code' => 'TK-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
+                    'user_id'     => auth()->id(),
+                    'order_code'  => 'TK-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
                     'total_price' => $total,
-                    'status' => 'pending',
-                    'notes' => $data['notes'] ?? null,
+                    'status'      => 'pending',
+                    'notes'       => $data['notes'] ?? null,
                 ]);
 
                 foreach ($cart->items as $item) {
-                    $product = $products[$item->id];
+                    $product      = $products[$item->id];
                     $itemSubtotal = (float) $product->price * $item->quantity;
 
                     OrderItem::create([
-                        'order_id' => $order->id,
+                        'order_id'   => $order->id,
                         'product_id' => $product->id,
-                        'quantity' => $item->quantity,
-                        'price' => $product->price,
-                        'subtotal' => $itemSubtotal,
+                        'quantity'   => $item->quantity,
+                        'price'      => $product->price,
+                        'subtotal'   => $itemSubtotal,
                     ]);
                     $product->decrement('stock', $item->quantity);
                 }
 
                 Shipment::create([
-                    'order_id' => $order->id,
+                    'order_id'       => $order->id,
                     'recipient_name' => $data['recipient_name'],
-                    'phone' => $data['phone'],
-                    'address' => $data['address'],
-                    'courier' => $data['courier'] ?? null,
-                    'shipping_cost' => $shippingCost,
-                    'status' => 'pending',
-                ]);
-
-                Payment::create([
-                    'order_id' => $order->id,
-                    'payment_method' => $data['payment_method'],
-                    'amount' => $total,
-                    'status' => 'pending',
+                    'phone'          => $data['phone'],
+                    'address'        => $isPickup
+                        ? 'Ambil Sendiri di Kebun TunasKita (Jl. Permadi IV No.2, Delima, Binawidya, Pekanbaru)'
+                        : $data['address'],
+                    'courier'        => $isPickup
+                        ? 'Ambil Sendiri (Pickup)'
+                        : ($data['courier'] ?? null),
+                    'shipping_cost'  => $shippingCost,
+                    'status'         => 'pending',
                 ]);
 
                 $cart->items()->delete();
