@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Models\Payment;
 
 class CheckoutController extends Controller
 {
@@ -111,6 +112,15 @@ class CheckoutController extends Controller
                     'status'         => 'pending',
                 ]);
 
+
+                Payment::create([
+                    'order_id'       => $order->id,
+                    'payment_method' => $data['payment_method'],
+                    'amount'         => $total,
+                    'status'         => 'pending',
+                ]);
+
+                $cart->items()->delete();
                 $cart->items()->delete();
 
                 return $order;

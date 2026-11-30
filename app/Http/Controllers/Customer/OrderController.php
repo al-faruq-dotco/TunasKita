@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
@@ -49,9 +48,9 @@ class OrderController extends Controller
 
             if ($locked->payment) {
                 $paymentStatus = match ($locked->payment->status) {
-                    'paid' => 'refunded',
+                    'paid'    => 'refunded',
                     'pending' => 'failed',
-                    default => $locked->payment->status,
+                    default   => $locked->payment->status,
                 };
 
                 $locked->payment->update(['status' => $paymentStatus]);
@@ -65,5 +64,28 @@ class OrderController extends Controller
         }
 
         return back()->with('success', 'Pesanan dibatalkan.');
+    }
+
+    public function uploadPaymentProof(Request $request, Order $order): RedirectResponse
+    {
+        abort_if($order->user_id !== auth()->id(), 403);
+
+        $request->validate([
+            'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $path = $request->file('proof_image')->store('payment-proofs', 'public');
+
+        $order->payment()->updateOrCreate(
+            ['order_id' => $order->id],
+            [
+                'payment_method' => $order->payment?->payment_method ?? 'transfer_manual',
+                'amount'         => $order->total_price,
+                'status'         => 'pending',
+                'proof_image'    => 'storage/' . $path,
+            ]
+        );
+
+        return back()->with('success', 'Bukti pembayaran berhasil diunggah. Menunggu konfirmasi Admin/Seller.');
     }
 }

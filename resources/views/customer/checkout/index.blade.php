@@ -15,8 +15,7 @@
             <input id="recipient_name" name="recipient_name" required value="{{ old('recipient_name', auth()->user()->name) }}" class="mb-4 w-full rounded-xl border border-[#dce4d8] p-3">
             <label class="mb-1 block text-sm font-semibold" for="phone">Nomor telepon</label>
             <input id="phone" name="phone" required value="{{ old('phone', auth()->user()->phone) }}" class="mb-4 w-full rounded-xl border border-[#dce4d8] p-3">
-            <label class="mb-1 block text-sm font-semibold" for="address">Alamat lengkap</label>
-            <textarea id="address" name="address" required class="mb-4 w-full rounded-xl border border-[#dce4d8] p-3">{{ old('address', auth()->user()->address) }}</textarea>
+
           <label class="mb-1 block text-sm font-semibold" for="shipping_method">Metode pengiriman</label>
             <select id="shipping_method" name="shipping_method" required class="mb-4 w-full rounded-xl border border-[#dce6dc] px-4 py-3 text-sm">
                 <option value="delivery" @selected(old('shipping_method', 'delivery') === 'delivery')>Dikirim ke Alamat (Kurir)</option>
