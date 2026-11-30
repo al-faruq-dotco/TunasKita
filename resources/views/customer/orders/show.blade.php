@@ -63,9 +63,15 @@
             @if (($order->payment?->payment_method ?? 'transfer_manual') === 'transfer_manual' && $order->status !== 'cancelled')
                 <div class="mt-3 rounded-2xl border border-green-200 bg-[#f7f9f5] p-4 text-xs text-[#24472f]">
                     <p class="font-bold">Instruksi Transfer:</p>
-                    <p class="mt-1">Bank BRI: <b>1234-01-009876-53-2</b> (a.n. Kebun TunasKita)</p>
-                    <p>DANA / OVO: <b>0852-7821-1898</b></p>
-                    <p class="mt-1">Total Tagihan: <b>Rp {{ number_format($order->total_price, 0, ',', '.') }}</b></p>
+                    @php($activeBanks = \App\Models\BankAccount::where('is_active', true)->get())
+                    @forelse ($activeBanks as $bank)
+                        <p class="mt-1">{{ $bank->bank_name }}: <b>{{ $bank->account_number }}</b> (a.n.
+                            {{ $bank->account_holder }})</p>
+                    @empty
+                        <p class="mt-1 text-amber-700">Rekening tujuan belum diatur oleh Admin.</p>
+                    @endforelse
+                    <p class="mt-2 border-t border-green-200 pt-1">Total Tagihan: <b>Rp
+                            {{ number_format($order->total_price, 0, ',', '.') }}</b></p>
                 </div>
 
                 @if ($order->payment?->proof_image)
@@ -94,7 +100,7 @@
                     </form>
                 @endif
 
-                @endif
+            @endif
 
             @if ($order->status === 'pending')
                 <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="mt-5">
