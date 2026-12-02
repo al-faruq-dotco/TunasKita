@@ -18,13 +18,7 @@
             'route' => 'admin.delivery-zones.index',
             'active' => 'admin.delivery-zones.*',
         ],
-        ['label' => 'Pembayaran', 'icon' => '💳', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*'],
-        [
-            'label' => 'Zona Pengiriman',
-            'icon' => '🚚',
-            'route' => 'admin.delivery-zones.index',
-            'active' => 'admin.delivery-zones.*',
-        ],
+
         [
             'label' => 'Rekening Pembayaran',
             'icon' => '🏦',
@@ -32,7 +26,7 @@
             'active' => 'admin.bank-accounts.*',
         ],
         ['label' => 'Panduan Perawatan', 'icon' => '🌿', 'route' => 'admin.guides.index', 'active' => 'admin.guides.*'],
-        ['label' => 'Panduan Perawatan', 'icon' => '🌿', 'route' => 'admin.guides.index', 'active' => 'admin.guides.*'],
+       
         [
             'label' => 'Kategori Panduan',
             'icon' => '📚',
