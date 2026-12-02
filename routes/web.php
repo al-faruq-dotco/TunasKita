@@ -22,6 +22,7 @@ use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
+use App\Http\Controllers\Seller\ProductCareGuideController;
 use App\Http\Controllers\Admin\BankAccountController;
 use App\Http\Controllers\Customer\CareGuideController;
 
@@ -78,6 +79,12 @@ Route::middleware(['auth', 'seller'])->prefix('seller')->name('seller.')->group(
     Route::put('/profile', [SellerDashboardController::class, 'updateProfile'])->name('profile.update');
 
     Route::resource('products', SellerProductController::class)->except('show');
+    // Panduan Perawatan Produk
+Route::get('/products/{product}/care-guide', [ProductCareGuideController::class, 'edit'])
+    ->name('products.care-guide.edit');
+
+Route::put('/products/{product}/care-guide', [ProductCareGuideController::class, 'update'])
+    ->name('products.care-guide.update');
     Route::delete('products/images/{image}', [SellerProductController::class, 'destroyImage'])->name('products.images.destroy');
     Route::patch('products/images/{image}/primary', [SellerProductController::class, 'setPrimary'])->name('products.images.primary');
 

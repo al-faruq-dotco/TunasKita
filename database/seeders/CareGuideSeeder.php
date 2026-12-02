@@ -39,17 +39,14 @@ class CareGuideSeeder extends Seeder
         }
 
         // Mengambil akun admin
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::where('email', 'admin@tunaskita.test')->first();
 
         if (!$admin) {
-            $admin = User::firstOrCreate(
-                ['email' => 'admin@tunaskita.com'],
-                [
-                    'name' => 'Admin Kebun TunasKita',
-                    'password' => bcrypt('12345678'),
-                    'role' => 'admin',
-                ]
+            $this->command->error(
+                'Akun Admin belum tersedia. Jalankan AdminSeeder terlebih dahulu.'
             );
+
+            return;
         }
 
         // Membuat panduan contoh

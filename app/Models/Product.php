@@ -44,6 +44,10 @@ class Product extends Model
     {
         return $this->hasMany(ProductImage::class);
     }
+        public function careGuide(): HasOne
+    {
+        return $this->hasOne(ProductCareGuide::class);
+    }
 
     // Gambar utama, fallback ke gambar pertama.
     public function primaryImage(): HasOne

@@ -24,11 +24,16 @@ class ProductController extends Controller
         return view('customer.products.index', compact('products', 'categories'));
     }
 
-    public function show(Product $product)
-    {
-        abort_unless($product->status === 'active', 404);
-        $product->load(['images', 'category']);
+   public function show(Product $product)
+{
+    abort_unless($product->status === 'active', 404);
 
-        return view('customer.products.show', compact('product'));
-    }
+    $product->load([
+        'images',
+        'category',
+        'careGuide',
+    ]);
+
+    return view('customer.products.show', compact('product'));
+}
 }

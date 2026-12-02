@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\User;
@@ -10,7 +11,11 @@ class AdminSeeder extends Seeder
     {
         User::updateOrCreate(
             ['email' => 'admin@tunaskita.test'],
-            ['name' => 'Admin TunasKita', 'password' => 'password', 'role' => 'admin']
+            [
+                'name' => 'Admin TunasKita',
+                'password' => 'password',
+                'role' => 'admin',
+            ]
         );
     }
 }
