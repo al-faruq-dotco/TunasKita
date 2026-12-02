@@ -92,10 +92,15 @@ class OrderController extends Controller
                 }
 
                 if ($order->payment) {
-                    $paymentStatus = ['paid' => 'refunded', 'pending' => 'failed'][$order->payment->status]
-                        ?? $order->payment->status;
-                    $order->payment->update(['status' => $paymentStatus]);
-                }
+    $paymentStatus = match ($order->payment->status) {
+        'pending' => 'failed',
+        default => $order->payment->status,
+    };
+
+    $order->payment->update([
+        'status' => $paymentStatus,
+    ]);
+}
             }
 
             if ($order->shipment) {

@@ -6,6 +6,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Models\Order;
 
 class PaymentController extends Controller
 {
@@ -50,42 +51,86 @@ class PaymentController extends Controller
     }
 
     public function updateStatus(Request $request, Payment $payment)
-    {
-        $data = $request->validate([
-            'status' => ['required', Rule::in(['paid', 'failed', 'refunded'])],
-        ]);
+{
+    $data = $request->validate([
+        'status' => ['required', Rule::in(['paid', 'failed', 'refunded'])],
+    ]);
 
-        $error = null;
+    $error = null;
 
-        DB::transaction(function () use ($payment, $data, &$error) {
-            $payment = Payment::with('order')->lockForUpdate()->findOrFail($payment->id);
-            $new = $data['status'];
+    DB::transaction(function () use ($payment, $data, &$error) {
 
-            if (! in_array($new, self::TRANSITIONS[$payment->status] ?? [], true)) {
-                $error = 'Status pembayaran tidak bisa diubah dari ' . $payment->status . ' ke ' . $new . '.';
-                return;
-            }
+        $payment = Payment::lockForUpdate()->findOrFail($payment->id);
 
-            if ($new === 'paid' && $payment->order->status === 'cancelled') {
-                $error = 'Pesanan ini sudah dibatalkan, pembayaran tidak bisa ditandai lunas.';
-                return;
-            }
+        $order = Order::whereKey($payment->order_id)
+            ->lockForUpdate()
+            ->firstOrFail();
 
-            $payment->update([
-                'status'  => $new,
-                'paid_at' => $new === 'paid' ? now() : $payment->paid_at,
-            ]);
+        $new = $data['status'];
 
-            // A verified payment confirms an order that was still waiting.
-            if ($new === 'paid' && $payment->order->status === 'pending') {
-                $payment->order->update(['status' => 'confirmed']);
-            }
-        });
-
-        if ($error) {
-            return back()->with('error', $error);
+        // Periksa transisi status pembayaran.
+        if (!in_array($new, self::TRANSITIONS[$payment->status] ?? [], true)) {
+            $error = 'Status pembayaran tidak bisa diubah dari '
+                . $payment->status . ' ke ' . $new . '.';
+            return;
         }
 
-        return back()->with('success', 'Status pembayaran diperbarui.');
+        // Pembayaran tidak boleh lunas jika pesanan dibatalkan.
+        if ($new === 'paid' && $order->status === 'cancelled') {
+            $error = 'Pesanan ini sudah dibatalkan, pembayaran tidak bisa ditandai lunas.';
+            return;
+        }
+
+        // Pembayaran gagal tidak boleh ditetapkan setelah pesanan diproses.
+        if ($new === 'failed' && !in_array($order->status, ['pending', 'confirmed'], true)) {
+            $error = 'Pesanan sudah diproses sehingga pembayaran tidak bisa ditandai gagal.';
+            return;
+        }
+        // Refund hanya boleh dilakukan untuk pesanan yang sudah dibatalkan.
+if ($new === 'refunded' && $order->status !== 'cancelled') {
+    $error = 'Refund hanya dapat dilakukan setelah pesanan dibatalkan.';
+    return;
+}
+
+        // Perbarui status pembayaran.
+        $payment->update([
+            'status' => $new,
+            'paid_at' => $new === 'paid' ? now() : $payment->paid_at,
+        ]);
+
+        // Jika pembayaran berhasil.
+        if ($new === 'paid' && $order->status === 'pending') {
+            $order->update([
+                'status' => 'confirmed',
+            ]);
+        }
+
+       // Jika pembayaran gagal.
+if ($new === 'failed' && in_array($order->status, ['pending', 'confirmed'], true)) {
+
+    // Kembalikan stok setiap produk.
+    foreach ($order->items as $item) {
+        $item->product()
+            ->lockForUpdate()
+            ->first()?->increment('stock', $item->quantity);
     }
+
+    // Batalkan pesanan.
+    $order->update([
+        'status' => 'cancelled',
+    ]);
+
+    // Batalkan pengiriman jika tersedia.
+    $order->shipment?->update([
+        'status' => 'cancelled',
+    ]);
+}
+    });
+
+    if ($error) {
+        return back()->with('error', $error);
+    }
+
+    return back()->with('success', 'Status pembayaran diperbarui.');
+}
 }

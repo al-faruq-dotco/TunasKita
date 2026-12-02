@@ -52,13 +52,14 @@
             <div class="card p-5">
                 <div class="mb-3 font-bold green">Bukti Pembayaran</div>
                 @if ($payment->proof_image)
-                    <a href="{{ asset('storage/' . $payment->proof_image) }}" target="_blank">
-                        <img src="{{ asset('storage/' . $payment->proof_image) }}"
-                             class="max-h-96 rounded-xl border border-green-100 object-contain" alt="Bukti pembayaran">
-                    </a>
-                @else
-                    <p class="text-sm muted">Belum ada bukti pembayaran yang diunggah.</p>
-                @endif
+    <a href="{{ asset($payment->proof_image) }}" target="_blank">
+        <img src="{{ asset($payment->proof_image) }}"
+             class="max-h-96 rounded-xl border border-green-100 object-contain"
+             alt="Bukti pembayaran">
+    </a>
+@else
+    <p class="text-sm muted">Belum ada bukti pembayaran yang diunggah.</p>
+@endif
             </div>
         </div>
 

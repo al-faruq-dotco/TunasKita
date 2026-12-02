@@ -23,6 +23,7 @@ use App\Http\Controllers\Seller\DashboardController as SellerDashboardController
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use App\Http\Controllers\Admin\BankAccountController;
+use App\Http\Controllers\Customer\CareGuideController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -55,9 +56,12 @@ Route::middleware(['auth', 'customer'])->prefix('customer')->name('customer.')->
     Route::delete('/wishlist/{item}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    // Panduan Perawatan
+Route::get('/care-guides', [CareGuideController::class, 'index'])
+    ->name('care-guides.index');
+
+Route::get('/care-guides/{careGuide}', [CareGuideController::class, 'show'])
+    ->name('care-guides.show');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');

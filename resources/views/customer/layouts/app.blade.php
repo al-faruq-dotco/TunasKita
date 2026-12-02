@@ -47,7 +47,7 @@
                 <a href="{{ route('customer.home') }}">Beranda</a>
                 <a href="{{ route('customer.products.index') }}">Katalog</a>
                 <a href="{{ route('customer.orders.index') }}">Pesanan</a>
-                <a href="{{ route('customer.home') }}#panduan">Artikel</a>
+                <a href="{{ route('customer.care-guides.index') }}">Artikel</a>
                 <a href="{{ route('customer.home') }}#tentang">Tentang Kami</a>
             </nav>
 

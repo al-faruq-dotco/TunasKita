@@ -114,9 +114,6 @@ class DatabaseSeeder extends Seeder
                 'status'       => 'active',
                 'image'        => 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=800&q=80',
             ],
-            $this->call([
-                PaymentAndZoneSeeder::class,
-            ]),
         ];
 
         foreach ($products as $item) {
@@ -136,5 +133,9 @@ class DatabaseSeeder extends Seeder
                 ['image_path' => $imagePath]
             );
         }
+               $this->call([
+    PaymentAndZoneSeeder::class,
+    CareGuideSeeder::class,
+]);
     }
 }

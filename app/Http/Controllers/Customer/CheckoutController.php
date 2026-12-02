@@ -121,7 +121,6 @@ class CheckoutController extends Controller
                 ]);
 
                 $cart->items()->delete();
-                $cart->items()->delete();
 
                 return $order;
             });

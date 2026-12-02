@@ -1,20 +1,33 @@
 @extends('customer.layouts.app')
 @section('title', 'Detail Pesanan')
 @section('content')
-    @php
-        $statusLabel = [
-            'pending' => 'Menunggu',
-            'confirmed' => 'Dikonfirmasi',
-            'processing' => 'Diproses',
-            'shipped' => 'Dikirim',
-            'completed' => 'Selesai',
-            'cancelled' => 'Dibatalkan',
-        ];
-    @endphp
+   @php
+    $statusLabel = [
+        'pending' => 'Menunggu',
+        'confirmed' => 'Dikonfirmasi',
+        'processing' => 'Diproses',
+        'shipped' => 'Dikirim',
+        'delivered' => 'Diterima',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+    ];
+
+    $statusColor = [
+        'pending' => 'bg-yellow-100 text-yellow-800',
+        'confirmed' => 'bg-green-100 text-green-800',
+        'processing' => 'bg-blue-100 text-blue-800',
+        'shipped' => 'bg-blue-100 text-blue-800',
+        'delivered' => 'bg-green-100 text-green-800',
+        'completed' => 'bg-green-100 text-green-800',
+        'cancelled' => 'bg-red-100 text-red-800',
+    ];
+@endphp
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-3xl font-bold text-[#244d35]">Detail Pesanan</h1>
         <span
-            class="rounded-full bg-green-100 px-4 py-2 text-green-800">{{ $statusLabel[$order->status] ?? ucfirst($order->status) }}</span>
+    class="rounded-full px-4 py-2 font-medium {{ $statusColor[$order->status] ?? 'bg-gray-100 text-gray-800' }}">
+    {{ $statusLabel[$order->status] ?? ucfirst($order->status) }}
+</span>
     </div>
     <div class="grid gap-5 md:grid-cols-3">
         <section class="rounded-3xl border border-green-100 bg-white p-5 md:col-span-2">
