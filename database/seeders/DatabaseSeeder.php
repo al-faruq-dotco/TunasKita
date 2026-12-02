@@ -1,11 +1,10 @@
 <?php
-
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -115,6 +114,9 @@ class DatabaseSeeder extends Seeder
                 'status'       => 'active',
                 'image'        => 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=800&q=80',
             ],
+            $this->call([
+                PaymentAndZoneSeeder::class,
+            ]),
         ];
 
         foreach ($products as $item) {
