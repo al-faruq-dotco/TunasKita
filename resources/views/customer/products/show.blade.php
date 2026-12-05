@@ -109,6 +109,36 @@
                         Produk ini sedang tidak tersedia untuk dibeli.
                     </p>
                 @endif
+                {{-- KONSULTASI DENGAN SELLER --}}
+@php
+    $sellerPhone = preg_replace('/\D+/', '', $product->seller?->phone ?? '');
+
+    if (str_starts_with($sellerPhone, '0')) {
+        $sellerPhone = '62' . substr($sellerPhone, 1);
+    } elseif (str_starts_with($sellerPhone, '8')) {
+        $sellerPhone = '62' . $sellerPhone;
+    }
+
+    $message = "Halo, saya ingin bertanya mengenai produk {$product->name} di TunasKita. Apakah saya bisa mendapatkan informasi lebih lanjut?";
+@endphp
+
+<div class="mt-5">
+    @if ($sellerPhone)
+        <a
+            href="https://wa.me/{{ $sellerPhone }}?text={{ urlencode($message) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-700"
+        >
+            <span>💬</span>
+            Konsultasi via WhatsApp
+        </a>
+    @else
+        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            Nomor WhatsApp Seller belum tersedia.
+        </p>
+    @endif
+</div>
             </div>
         </div>
 

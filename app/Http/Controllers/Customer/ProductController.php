@@ -32,6 +32,7 @@ class ProductController extends Controller
         'images',
         'category',
         'careGuide',
+         'seller',
     ]);
 
     return view('customer.products.show', compact('product'));

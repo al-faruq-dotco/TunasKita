@@ -16,6 +16,12 @@ class DashboardController extends Controller
     {
         $sellerId = auth()->id();
         $productIds = Product::where('seller_id', $sellerId)->select('id');
+        
+        // Notifikasi stok menipis
+        $lowStockProducts = Product::where('seller_id', $sellerId)
+            ->where('stock', '<=', 5)
+            ->orderBy('stock', 'asc')
+            ->get();
         $orderQuery = Order::whereHas('items', fn ($q) => $q->whereIn('product_id', $productIds));
 
         $stats = [
@@ -42,7 +48,12 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(CASE WHEN orders.id IS NOT NULL THEN order_items.quantity ELSE 0 END), 0) as sold')
             ->take(5)->get();
 
-        return view('seller.dashboard', compact('stats', 'recentOrders', 'topProducts'));
+        return view('seller.dashboard', compact(
+            'stats',
+            'recentOrders',
+            'lowStockProducts',
+            'topProducts'
+        ));
     }
 
     public function profile(): View

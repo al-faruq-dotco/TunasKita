@@ -3,6 +3,7 @@
         ['label' => 'Ringkasan', 'icon' => '▦', 'route' => 'seller.dashboard', 'active' => 'seller.dashboard'],
         ['label' => 'Produk Saya', 'icon' => '▣', 'route' => 'seller.products.index', 'active' => 'seller.products.*'],
         ['label' => 'Pesanan Masuk', 'icon' => '▤', 'route' => 'seller.orders.index', 'active' => 'seller.orders.*'],
+        ['label' => 'Laporan Penjualan', 'icon' => '📊', 'route' => 'seller.reports.index', 'active' => 'seller.reports.*'],
         ['label' => 'Profil Toko', 'icon' => '♙', 'route' => 'seller.profile', 'active' => 'seller.profile'],
     ];
 @endphp

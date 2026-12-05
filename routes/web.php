@@ -23,6 +23,7 @@ use App\Http\Controllers\Seller\DashboardController as SellerDashboardController
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use App\Http\Controllers\Seller\ProductCareGuideController;
+use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Http\Controllers\Admin\BankAccountController;
 use App\Http\Controllers\Customer\CareGuideController;
 
@@ -74,20 +75,35 @@ Route::get('/care-guides/{careGuide}', [CareGuideController::class, 'show'])
 });
 
 Route::middleware(['auth', 'seller'])->prefix('seller')->name('seller.')->group(function () {
+
+    // Dashboard Seller
     Route::get('/', [SellerDashboardController::class, 'index'])->name('dashboard');
+
+    // Laporan Penjualan Seller
+    Route::get('/reports', [SellerReportController::class, 'index'])
+        ->name('reports.index');
+
+    // Profil Seller
     Route::get('/profile', [SellerDashboardController::class, 'profile'])->name('profile');
     Route::put('/profile', [SellerDashboardController::class, 'updateProfile'])->name('profile.update');
 
+    // Produk Seller
     Route::resource('products', SellerProductController::class)->except('show');
+
     // Panduan Perawatan Produk
-Route::get('/products/{product}/care-guide', [ProductCareGuideController::class, 'edit'])
-    ->name('products.care-guide.edit');
+    Route::get('/products/{product}/care-guide', [ProductCareGuideController::class, 'edit'])
+        ->name('products.care-guide.edit');
 
-Route::put('/products/{product}/care-guide', [ProductCareGuideController::class, 'update'])
-    ->name('products.care-guide.update');
-    Route::delete('products/images/{image}', [SellerProductController::class, 'destroyImage'])->name('products.images.destroy');
-    Route::patch('products/images/{image}/primary', [SellerProductController::class, 'setPrimary'])->name('products.images.primary');
+    Route::put('/products/{product}/care-guide', [ProductCareGuideController::class, 'update'])
+        ->name('products.care-guide.update');
 
+    Route::delete('products/images/{image}', [SellerProductController::class, 'destroyImage'])
+        ->name('products.images.destroy');
+
+    Route::patch('products/images/{image}/primary', [SellerProductController::class, 'setPrimary'])
+        ->name('products.images.primary');
+
+    // Pesanan Seller
     Route::get('/orders', [SellerOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [SellerOrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{id}/status', [SellerOrderController::class, 'updateStatus'])->name('orders.status');
